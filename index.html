@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notice to Action</title>
+<style>
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --ink: #1c1c1e;
+  --muted: #6b6b70;
+  --line: #e5e1d8;
+  --field: #f6f4ef;
+  --yellow: #f5d76e;
+  --yellow-deep: #e8c84a;
+  --green: #1f9d55;
+  --green-soft: #e8f8ee;
+  --coral: #e85a4f;
+  --blue: #2f6fed;
+  --ok: #1f7a45;
+  --soon: #9a6b08;
+  --late: #8e8e93;
+  --radius: 14px;
+  --shadow: 0 4px 18px rgba(28, 28, 30, 0.07);
+  --max: 1100px;
+  --bar-h: 72px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #0f1115;
+  --surface: #1a1d24;
+  --ink: #f2f2f7;
+  --muted: #9a9aa3;
+  --line: #2c313c;
+  --field: #14171d;
+  --yellow: #c9a83a;
+  --yellow-deep: #b8942a;
+  --green: #30d158;
+  --green-soft: #163522;
+  --coral: #ff6961;
+  --blue: #5b8fff;
+  --ok: #30d158;
+  --soon: #ff9f0a;
+  --late: #8e8e93;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+  font-size: 16px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(var(--bar-h) + 28px);
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+img, svg { display: block; }
+
+.shell {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* New Year welcome overlay */
+#welcome {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: #10182a; overflow: hidden;
+}
+#welcome.hide { animation: fadeOut .35s ease forwards; pointer-events: none; }
+@keyframes fadeOut { to { opacity: 0; } }
+.wel-stars {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 50%),
+    radial-gradient(1px 1px at 28% 58%, rgba(255,255,255,.5) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 48% 18%, #fff 50%, transparent 50%),
+    radial-gradient(1px 1px at 68% 42%, rgba(255,255,255,.4) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 84% 24%, #fff 50%, transparent 50%);
+}
+.lantern { position: absolute; top: 0; pointer-events: none; animation: sway 3s ease-in-out infinite; }
+.lantern:nth-child(2) { left: 12%; }
+.lantern:nth-child(3) { left: 34%; animation-delay: .4s; }
+.lantern:nth-child(4) { left: 58%; animation-delay: .9s; }
+.lantern:nth-child(5) { left: 80%; animation-delay: .2s; }
+@keyframes sway { 50% { transform: rotate(4deg); } }
+.wel-card { position: relative; z-index: 1; text-align: center; max-width: 400px; }
+.wel-card h1 { color: #fff; font-size: clamp(28px, 6vw, 40px); font-weight: 700; letter-spacing: -.03em; }
+.wel-card p { color: #e0b15a; margin: 14px 0 24px; font-size: 17px; }
+.wel-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.wel-fw { position: absolute; width: 3px; height: 3px; border-radius: 50%; pointer-events: none; animation: burst 1s ease-out forwards; }
+@keyframes burst { to { transform: translate(var(--tx), var(--ty)); opacity: 0; } }
+.wel-conf { position: absolute; width: 6px; height: 6px; border-radius: 2px; pointer-events: none; animation: fall 2.5s linear infinite; }
+@keyframes fall { to { transform: translateY(110vh) rotate(180deg); opacity: 0; } }
+
+#app { display: none; }
+#app.show { display: block; }
+
+/* Home header */
+.home-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 0 8px;
+}
+.home-header h1 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: -.01em;
+}
+.home-header .deadline {
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  margin-top: 4px;
+  color: var(--ink);
+}
+.home-header .deadline span { color: var(--muted); font-weight: 500; font-size: .55em; display: block; margin-top: 2px; }
+.icon-btn {
+  width: 40px; height: 40px; flex: none;
+  border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow);
+}
+
+/* Paste bar */
+.paste-bar {
+  width: 100%;
+  margin: 12px 0 16px;
+  padding: 14px 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 12px;
+  text-align: left;
+  color: var(--muted);
+  font-size: 15px;
+  transition: box-shadow .15s, border-color .15s;
+}
+.paste-bar:hover { border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); }
+.paste-bar svg { flex-shrink: 0; color: var(--ink); }
+
+/* Tabs */
+.tabs-wrap {
+  margin: 0 -16px 16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tabs-wrap::-webkit-scrollbar { display: none; }
+.tabs {
+  display: flex; gap: 4px; min-width: max-content;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0;
+}
+.tab {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 14px 12px;
+  min-width: 68px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab svg { width: 22px; height: 22px; }
+.tab.on {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* Banner */
+.ny-banner {
+  position: relative;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f8e27a 0%, var(--yellow) 55%, var(--yellow-deep) 100%);
+  padding: 28px 20px 22px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  text-align: center;
+  color: #3a3208;
+}
+.ny-banner .snow {
+  position: absolute; inset: 0; pointer-events: none; opacity: .55;
+}
+.ny-banner .curve {
+  font-size: clamp(36px, 10vw, 52px);
+  font-weight: 800;
+  letter-spacing: .04em;
+  line-height: 1;
+  margin: 4px 0 6px;
+  transform: perspective(400px) rotateX(8deg);
+}
+.ny-banner .sub {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 18px;
+  background: color-mix(in srgb, #fff 55%, transparent);
+  border-radius: 999px 999px 18px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+/* Stat cards */
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.stat .label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--muted); font-weight: 500;
+}
+.stat .num {
+  font-size: 28px; font-weight: 700; letter-spacing: -.03em; margin-top: 6px;
+}
+
+/* Tasks section */
+.section-title {
+  font-size: 18px; font-weight: 700; letter-spacing: -.02em;
+  margin-bottom: 12px;
+}
+.task-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (min-width: 700px) {
+  .task-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+}
+@media (min-width: 1024px) {
+  .task-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.task-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  text-align: left;
+  display: flex; flex-direction: column; gap: 8px;
+  min-height: 120px;
+}
+.task-card.done { opacity: .55; }
+.task-card .cat {
+  font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--blue);
+}
+.task-card .title {
+  font-size: 14px; font-weight: 600; line-height: 1.35;
+  overflow-wrap: anywhere; word-break: break-word;
+  flex: 1;
+}
+.task-card .meta {
+  font-size: 12px; color: var(--muted);
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.task-card .days {
+  font-weight: 700; font-size: 12px;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--field);
+}
+.task-card .days.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
+.task-card .days.warn { color: var(--soon); background: color-mix(in srgb, var(--soon) 14%, var(--surface)); }
+.task-card .days.urgent { color: var(--coral); background: color-mix(in srgb, var(--coral) 14%, var(--surface)); }
+.task-card .days.over { color: var(--late); }
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+.empty-state strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+
+/* Floating bottom bar */
+.bottom-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 40;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  pointer-events: none;
+  background: linear-gradient(to top, var(--bg) 55%, transparent);
+}
+.bottom-bar-inner {
+  pointer-events: auto;
+  max-width: var(--max);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dock {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 8px;
+  box-shadow: var(--shadow);
+  min-height: 52px;
+}
+.dock-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 10px;
+  color: var(--muted);
+  font-size: 10px; font-weight: 500;
+  border-radius: 12px;
+  min-width: 48px;
+}
+.dock-btn svg { width: 20px; height: 20px; }
+.dock-btn.on { color: var(--ink); background: var(--field); }
+.dock-btn.add {
+  background: var(--ink); color: var(--bg);
+  border-radius: 50%; width: 40px; height: 40px; min-width: 40px;
+  padding: 0; justify-content: center;
+}
+.dock-btn.add svg { width: 22px; height: 22px; }
+.view-tasks {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--green) 35%, transparent);
+  white-space: nowrap;
+}
+.view-tasks .count {
+  background: rgba(255,255,255,.22);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+/* Sheet / wizard */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(0,0,0,.4);
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s ease;
+}
+.sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-height: min(92vh, 900px);
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 32px rgba(0,0,0,.15);
+  transform: translateY(105%);
+  transition: transform .3s cubic-bezier(.25,.1,.25,1);
+  display: flex; flex-direction: column;
+  max-width: var(--max);
+  margin: 0 auto;
+}
+.sheet.open { transform: translateY(0); }
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 8px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.sheet-head h2 { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+.sheet-body {
+  overflow-y: auto;
+  padding: 12px 16px 20px;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+}
+
+.progress {
+  display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 0; margin: 8px 0 18px;
+}
+.progress-step {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 12px; font-weight: 500;
+}
+.progress-step .num {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; background: var(--field);
+}
+.progress-step.done .num { background: var(--blue); border-color: var(--blue); color: #fff; }
+.progress-step.active { color: var(--ink); }
+.progress-step.active .num {
+  border-color: var(--blue); color: var(--blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.progress-line {
+  width: 18px; height: 1.5px; background: var(--line); margin: 0 4px; flex-shrink: 0;
+}
+.progress-line.done { background: var(--blue); }
+@media (min-width: 480px) {
+  .progress-line { width: 28px; margin: 0 8px; }
+  .progress-step { font-size: 13px; }
+}
+
+.slider { overflow: hidden; }
+.slides {
+  display: flex;
+  transition: transform .35s cubic-bezier(.25,.1,.25,1);
+  will-change: transform;
+}
+.slide { flex: 0 0 100%; width: 100%; min-width: 100%; padding: 0 2px; }
+.slide h3 { font-size: 20px; font-weight: 650; letter-spacing: -.02em; margin-bottom: 6px; }
+.slide .hint { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+.field { margin-bottom: 14px; }
+.field label {
+  display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px;
+}
+.field label.caps {
+  font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+input[type="text"], textarea {
+  width: 100%; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--field); outline: none;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+input:focus, textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent);
+  background: var(--surface);
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 18px;
+  border-radius: 980px; font-size: 15px; font-weight: 500;
+  transition: background .15s, opacity .15s, transform .1s;
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-main { background: var(--blue); color: #fff; }
+.btn-soft { background: transparent; color: var(--blue); border: 1px solid var(--line); }
+.btn-coral { background: var(--coral); color: #fff; }
+.btn-gold { background: var(--yellow); color: #3a3208; }
+.btn-block { width: 100%; }
+.btn-sm { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.row .btn { flex: 1 1 auto; }
+
+.err {
+  display: none; margin-top: 10px; padding: 12px 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--coral) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--coral) 28%, var(--line));
+  color: var(--coral); font-size: 14px;
+}
+.err.on { display: block; }
+.copied {
+  display: none; margin-top: 12px; padding: 12px 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--ok) 30%, var(--line));
+  color: var(--ok); font-size: 14px; line-height: 1.45;
+}
+.copied.on { display: block; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 36px; padding: 6px 14px; border-radius: 980px;
+  border: 1px solid var(--line); background: var(--field);
+  color: var(--muted); font-size: 14px; font-weight: 500;
+}
+.chip.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.cal {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 84px; padding: 10px 14px;
+  border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.cal strong { font-size: 20px; line-height: 1.1; }
+.cal span { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-top: 4px; }
+.cal.ok { border-color: var(--ok); color: var(--ok); }
+.cal.warn { border-color: var(--soon); color: var(--soon); }
+.cal.urgent { border-color: var(--coral); color: var(--coral); }
+.cal.over { border-color: var(--late); color: var(--late); }
+.cal.none { color: var(--muted); }
+
+.orig {
+  width: 100%; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--field); max-height: 140px; overflow: auto;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+  color: var(--muted); font-size: 13px;
+}
+.card-result { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.card-result h4 { font-size: 16px; font-weight: 650; margin-bottom: 14px; }
+
+.nav {
+  display: flex; gap: 10px; margin-top: 18px; padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.nav .btn { flex: 1; }
+.nav-hint { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 1.2em; }
+
+.note {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 14px; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--yellow) 22%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--yellow) 40%, var(--line));
+  font-size: 13px; margin-bottom: 14px;
+}
+
+.help-panel, .tasks-panel {
+  display: none;
+  padding: 8px 0 24px;
+}
+.help-panel.on, .tasks-panel.on { display: block; }
+.home-panel { display: block; }
+.home-panel.hide { display: none; }
+
+.help-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow);
+}
+.help-card strong { display: block; margin-bottom: 4px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--bar-h) + 20px); z-index: 70;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--ink); color: var(--bg);
+  padding: 12px 18px; border-radius: 980px;
+  font-size: 14px; font-weight: 500;
+  opacity: 0; pointer-events: none; max-width: calc(100% - 32px);
+  text-align: center;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.confetti-p {
+  position: fixed; z-index: 75; pointer-events: none; border-radius: 2px;
+  animation: cfall 1.2s ease-out forwards;
+}
+@keyframes cfall { to { transform: translateY(var(--fy)) rotate(var(--fr)); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .slides { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="welcome" role="dialog" aria-label="New Year welcome">
+  <div class="wel-stars"></div>
+  <svg class="lantern" width="28" height="44" viewBox="0 0 28 44" aria-hidden="true"><line x1="14" y1="0" x2="14" y2="8" stroke="#e0b15a" stroke-width="1.5"/><rect x="4" y="8" width="20" height="26" rx="4" fill="#e85a4f"/><ellipse cx="14" cy="36" rx="5" ry="3" fill="#c8962e"/></svg>
+  <svg class="lantern" width="28" height="44" viewBox="0 0 28 44" aria-hidden="true"><line x1="14" y1="0" x2="14" y2="8" stroke="#e0b15a" stroke-width="1.5"/><rect x="5" y="8" width="18" height="22" rx="3" fill="#c8962e"/><ellipse cx="14" cy="32" rx="4" ry="2.5" fill="#e85a4f"/></svg>
+  <svg class="lantern" width="28" height="44" viewBox="0 0 28 44" aria-hidden="true"><line x1="14" y1="0" x2="14" y2="8" stroke="#e0b15a" stroke-width="1.5"/><rect x="4" y="8" width="20" height="26" rx="4" fill="#e85a4f"/><ellipse cx="14" cy="36" rx="5" ry="3" fill="#c8962e"/></svg>
+  <svg class="lantern" width="28" height="44" viewBox="0 0 28 44" aria-hidden="true"><line x1="14" y1="0" x2="14" y2="8" stroke="#e0b15a" stroke-width="1.5"/><rect x="5" y="8" width="18" height="24" rx="3" fill="#e0b15a"/><ellipse cx="14" cy="34" rx="4" ry="2.5" fill="#e85a4f"/></svg>
+  <div class="wel-card">
+    <h1>Happy New Year 2027</h1>
+    <p>No missed deadlines this year.</p>
+    <div class="wel-actions">
+      <button class="btn btn-gold" id="welStart" type="button">Start fresh</button>
+      <button class="btn btn-soft" id="welSkip" type="button" style="color:#fff;border-color:rgba(255,255,255,.35)">Skip</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="shell">
+    <!-- HOME -->
+    <div class="home-panel" id="homePanel">
+      <header class="home-header">
+        <div>
+          <h1>Notice to Action</h1>
+          <div class="deadline" id="nextDeadline">No deadlines yet<span>Add a notice to get started</span></div>
+        </div>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+      </header>
+
+      <button class="paste-bar" id="openWizard" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Paste your college notice
+      </button>
+
+      <div class="tabs-wrap">
+        <div class="tabs" id="filterTabs" role="tablist">
+          <button type="button" class="tab on" data-filter="All">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+            All
+          </button>
+          <button type="button" class="tab" data-filter="Exams">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h12a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 13h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Exams
+          </button>
+          <button type="button" class="tab" data-filter="Fees">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.7"/><circle cx="16" cy="14" r="1.5" fill="currentColor"/></svg>
+            Fees
+          </button>
+          <button type="button" class="tab" data-filter="Assignments">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M8 3h8v3H8V3Z" stroke="currentColor" stroke-width="1.7"/><rect x="5" y="4" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M9 11h6M9 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Assignments
+          </button>
+          <button type="button" class="tab" data-filter="Events">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Events
+          </button>
+        </div>
+      </div>
+
+      <div class="ny-banner" aria-label="New Year banner">
+        <svg class="snow" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <g fill="#fff" opacity=".7">
+            <circle cx="40" cy="30" r="2"/><circle cx="90" cy="50" r="1.5"/><circle cx="140" cy="22" r="2.2"/>
+            <circle cx="200" cy="40" r="1.4"/><circle cx="260" cy="28" r="2"/><circle cx="320" cy="55" r="1.6"/>
+            <circle cx="360" cy="30" r="2"/><circle cx="60" cy="80" r="1.5"/><circle cx="180" cy="70" r="1.8"/>
+            <circle cx="300" cy="90" r="1.4"/><circle cx="110" cy="100" r="2"/><circle cx="240" cy="110" r="1.5"/>
+          </g>
+          <g stroke="#fff" stroke-width="1.2" opacity=".45" fill="none">
+            <path d="M70 40 l4 4 -4 4 -4-4 Z"/><path d="M350 70 l5 5 -5 5 -5-5 Z"/><path d="M160 95 l3.5 3.5 -3.5 3.5 -3.5-3.5 Z"/>
+          </g>
+        </svg>
+        <div class="curve">WELCOME</div>
+        <div class="sub">Your deadlines, sorted</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Due this week
+          </div>
+          <div class="num" id="dueWeek">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Completed
+          </div>
+          <div class="num" id="completedCount">0</div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Your tasks</h2>
+      <div class="task-grid" id="taskGrid"></div>
+    </div>
+
+    <!-- TASKS LIST PANEL -->
+    <div class="tasks-panel" id="tasksPanel">
+      <header class="home-header">
+        <div>
+          <h1>Notice to Action</h1>
+          <div class="deadline">All tasks</div>
+        </div>
+      </header>
+      <div class="task-grid" id="taskGridFull"></div>
+    </div>
+
+    <!-- HELP -->
+    <div class="help-panel" id="helpPanel">
+      <header class="home-header">
+        <div>
+          <h1>Help</h1>
+          <div class="deadline" style="font-size:22px">How to use this app</div>
+        </div>
+      </header>
+      <div class="help-card"><strong>1. Paste</strong> Drop in a college notice without names or phone numbers.</div>
+      <div class="help-card"><strong>2. Ask Grok</strong> Copy the prompt, paste it into Grok, and bring the structured reply back.</div>
+      <div class="help-card"><strong>3. Check</strong> Edit the card, pick a category, and confirm the date.</div>
+      <div class="help-card"><strong>4. Save</strong> Keep tasks on this device, share them, or add them to your calendar.</div>
+      <div class="help-card"><strong>Privacy</strong> Everything stays on your phone. This is a student project, not an official college app.</div>
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <nav class="dock" aria-label="Main">
+        <button type="button" class="dock-btn on" data-nav="home" id="navHome">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-8.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          Home
+        </button>
+        <button type="button" class="dock-btn" data-nav="tasks" id="navTasks">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Tasks
+        </button>
+        <button type="button" class="dock-btn add" data-nav="add" id="navAdd" aria-label="Add notice">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="dock-btn" data-nav="help" id="navHelp">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8V14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+          Help
+        </button>
+      </nav>
+      <button type="button" class="view-tasks" id="viewTasksBtn">
+        View tasks
+        <span class="count" id="viewTasksCount">0 open</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Wizard sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Add notice">
+  <div class="sheet-head">
+    <h2 id="sheetTitle">Add a notice</h2>
+    <button class="icon-btn" id="sheetClose" type="button" aria-label="Close" style="width:36px;height:36px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <div class="note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+      <div>Remove names and phone numbers before pasting. Always check the original notice.</div>
+    </div>
+
+    <div class="progress" id="progress" aria-label="Progress">
+      <div class="progress-step active" data-i="0"><span class="num">1</span><span>Paste</span></div>
+      <div class="progress-line" data-l="0"></div>
+      <div class="progress-step" data-i="1"><span class="num">2</span><span>Ask Grok</span></div>
+      <div class="progress-line" data-l="1"></div>
+      <div class="progress-step" data-i="2"><span class="num">3</span><span>Check</span></div>
+      <div class="progress-line" data-l="2"></div>
+      <div class="progress-step" data-i="3"><span class="num">4</span><span>Save</span></div>
+    </div>
+
+    <div class="slider">
+      <div class="slides" id="slides">
+        <div class="slide" data-step="0">
+          <h3>Paste the notice</h3>
+          <p class="hint">Copy the full text from WhatsApp, email, or the notice board.</p>
+          <div class="field">
+            <label for="noticeInput">Notice text</label>
+            <textarea id="noticeInput" placeholder="Paste the full notice here"></textarea>
+          </div>
+          <div class="row">
+            <button class="btn btn-soft" id="exampleBtn" type="button">Try an example</button>
+          </div>
+          <div class="err" id="noticeErr"></div>
+        </div>
+
+        <div class="slide" data-step="1">
+          <h3>Ask Grok to simplify it</h3>
+          <p class="hint">Copy the ready-made prompt, paste it into Grok, then bring the answer back here.</p>
+          <button class="btn btn-main btn-block" id="copyBtn" type="button">Copy AI prompt</button>
+          <div class="copied" id="copiedBox">
+            <strong>Copied.</strong> Open Grok, paste the prompt, and wait for the structured reply. Then tap Next.
+          </div>
+          <div class="err" id="promptErr"></div>
+        </div>
+
+        <div class="slide" data-step="2">
+          <h3>Paste Grok’s reply</h3>
+          <p class="hint">Paste the structured answer, then create your card.</p>
+          <div class="field">
+            <label for="replyInput">Grok’s reply</label>
+            <textarea id="replyInput" placeholder="Paste Grok’s reply here"></textarea>
+          </div>
+          <div class="row">
+            <button class="btn btn-coral btn-block" id="makeBtn" type="button">Make my card</button>
+          </div>
+          <div class="err" id="replyErr"></div>
+
+          <div id="result" class="card-result" style="display:none">
+            <h4>Your to-do card</h4>
+            <div class="field">
+              <label class="caps">Category</label>
+              <div class="chips" id="chips">
+                <button type="button" class="chip on" data-c="Assignments">Assignments</button>
+                <button type="button" class="chip" data-c="Exams">Exams</button>
+                <button type="button" class="chip" data-c="Fees">Fees</button>
+                <button type="button" class="chip" data-c="Events">Events</button>
+              </div>
+            </div>
+            <div class="field"><label class="caps" for="fAction">Action</label><input type="text" id="fAction"></div>
+            <div class="field"><label class="caps" for="fDate">Last date</label><input type="text" id="fDate" placeholder="YYYY-MM-DD or Not mentioned"></div>
+            <div class="field">
+              <label class="caps">Days left</label>
+              <div class="cal none" id="calPaint"><strong id="calNum">—</strong><span id="calLabel">days</span></div>
+            </div>
+            <div class="field"><label class="caps" for="fTime">Time</label><input type="text" id="fTime"></div>
+            <div class="field"><label class="caps" for="fDocs">Documents needed</label><input type="text" id="fDocs"></div>
+            <div class="field"><label class="caps" for="fWhere">Where</label><input type="text" id="fWhere"></div>
+            <div class="field"><label class="caps" for="fHindi">Hindi summary</label><textarea id="fHindi" style="min-height:72px"></textarea></div>
+            <div class="row">
+              <button class="btn btn-gold" id="calBtn" type="button">Add to calendar</button>
+              <button class="btn btn-soft" id="shareBtn" type="button">Share / Copy</button>
+            </div>
+            <div class="field" style="margin-top:16px">
+              <label class="caps">Original notice</label>
+              <div class="orig" id="origBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide" data-step="3">
+          <h3>Save your card</h3>
+          <p class="hint">Cards stay on this device only.</p>
+          <div class="row" style="margin-top:0;margin-bottom:8px">
+            <button class="btn btn-main btn-block" id="saveBtn" type="button">Save to my cards</button>
+          </div>
+          <p class="hint" style="margin-top:12px">You can also mark tasks done from the home screen.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-soft" id="btnBack" type="button">Back</button>
+      <button class="btn btn-main" id="btnNext" type="button">Next</button>
+    </div>
+    <div class="nav-hint" id="navHint"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  /* Welcome */
+  var welcome = document.getElementById("welcome");
+  var app = document.getElementById("app");
+  function closeWelcome() {
+    if (reduce) welcome.style.display = "none";
+    else {
+      welcome.classList.add("hide");
+      setTimeout(function () { welcome.style.display = "none"; }, 350);
+    }
+    app.classList.add("show");
+    try { sessionStorage.setItem("nta_welcomed", "1"); } catch (e) {}
+  }
+  try {
+    if (sessionStorage.getItem("nta_welcomed") === "1") {
+      welcome.style.display = "none";
+      app.classList.add("show");
+    }
+  } catch (e) {}
+  document.getElementById("welStart").addEventListener("click", closeWelcome);
+  document.getElementById("welSkip").addEventListener("click", closeWelcome);
+
+  (function fx() {
+    if (reduce || welcome.style.display === "none") return;
+    var colors = ["#e85a4f", "#c8962e", "#e0b15a", "#f5f5f7"];
+    for (var i = 0; i < 4; i++) {
+      (function (idx) {
+        setTimeout(function () {
+          if (welcome.style.display === "none") return;
+          var cx = 18 + Math.random() * 64, cy = 12 + Math.random() * 28;
+          for (var j = 0; j < 6; j++) {
+            var p = document.createElement("div");
+            p.className = "wel-fw";
+            var a = (Math.PI * 2 * j) / 6;
+            p.style.left = cx + "%"; p.style.top = cy + "%";
+            p.style.background = colors[j % colors.length];
+            p.style.setProperty("--tx", Math.cos(a) * 34 + "px");
+            p.style.setProperty("--ty", Math.sin(a) * 34 + "px");
+            welcome.appendChild(p);
+            setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 1000);
+          }
+        }, idx * 900);
+      })(i);
+    }
+  })();
+
+  /* Theme */
+  var themeBtn = document.getElementById("themeBtn");
+  var moon = themeBtn.innerHTML;
+  var sun = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    themeBtn.innerHTML = t === "dark" ? sun : moon;
+    try { localStorage.setItem("nta_theme", t); } catch (e) {}
+  }
+  try { setTheme(localStorage.getItem("nta_theme") || "light"); } catch (e) { setTheme("light"); }
+  themeBtn.addEventListener("click", function () {
+    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+  function showErr(id, msg) { var el = document.getElementById(id); el.textContent = msg; el.classList.add("on"); }
+  function hideErr(id) { var el = document.getElementById(id); if (el) el.classList.remove("on"); }
+  function esc(s) {
+    return String(s || "")
+      .replace(/\u0026/g, "\u0026amp;")
+      .replace(/</g, "\u0026lt;")
+      .replace(/>/g, "\u0026gt;")
+      .replace(/"/g, "\u0026quot;");
+  }
+
+  /* Storage */
+  var KEY = "nta_saved_cards";
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    catch (e) { return []; }
+  }
+  function persist(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function daysLeft(dateStr) {
+    if (!dateStr || /not mentioned/i.test(dateStr) || !String(dateStr).trim())
+      return { text: "—", label: "no date", cls: "none", n: null };
+    var m = String(dateStr).match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return { text: "?", label: "unknown", cls: "none", n: null };
+    var target = new Date(+m[1], +m[2] - 1, +m[3]);
+    var today = new Date(); today.setHours(0,0,0,0); target.setHours(0,0,0,0);
+    var d = Math.round((target - today) / 86400000);
+    if (d < 0) return { text: String(Math.abs(d)), label: "overdue", cls: "over", n: d };
+    if (d === 0) return { text: "0", label: "today", cls: "urgent", n: 0 };
+    if (d <= 2) return { text: String(d), label: d === 1 ? "day left" : "days left", cls: "urgent", n: d };
+    if (d <= 7) return { text: String(d), label: "days left", cls: "warn", n: d };
+    return { text: String(d), label: "days left", cls: "ok", n: d };
+  }
+
+  var filter = "All";
+  function filteredList() {
+    var list = load();
+    if (filter === "All") return list;
+    return list.filter(function (c) { return c.category === filter; });
+  }
+
+  function updateHeaderStats() {
+    var list = load();
+    var open = list.filter(function (c) { return !c.done; });
+    var due = 0, done = 0;
+    var next = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].done) { done++; continue; }
+      var r = daysLeft(list[i].date);
+      if (r.n !== null && r.n >= 0 && r.n <= 7) due++;
+      if (r.n !== null) {
+        if (!next || r.n < next.n) next = { n: r.n, action: list[i].action, date: list[i].date, cls: r.cls, text: r.text, label: r.label };
+      }
+    }
+    document.getElementById("dueWeek").textContent = String(due);
+    document.getElementById("completedCount").textContent = String(done);
+    document.getElementById("viewTasksCount").textContent = open.length + (open.length === 1 ? " open" : " open");
+    var el = document.getElementById("nextDeadline");
+    if (next) {
+      el.innerHTML = esc(next.action) + "<span>" + esc(next.date) + " · " + next.text + " " + next.label + "</span>";
+    } else if (list.length) {
+      el.innerHTML = "All caught up<span>No open deadlines</span>";
+    } else {
+      el.innerHTML = "No deadlines yet<span>Add a notice to get started</span>";
+    }
+  }
+
+  function cardHtml(c, i) {
+    var d = daysLeft(c.date);
+    return (
+      '<button type="button" class="task-card' + (c.done ? " done" : "") + '" data-i="' + i + '">' +
+      '<div class="cat">' + esc(c.category || "Assignments") + "</div>" +
+      '<div class="title">' + esc(c.action) + "</div>" +
+      '<div class="meta"><span>' + esc(c.date || "No date") + "</span>" +
+      '<span class="days ' + d.cls + '">' + d.text + " " + d.label + "</span></div>" +
+      "</button>"
+    );
+  }
+
+  function renderHome() {
+    var list = load();
+    var box = document.getElementById("taskGrid");
+    var items = [];
+    for (var i = 0; i < list.length; i++) {
+      if (filter !== "All" && list[i].category !== filter) continue;
+      items.push({ c: list[i], i: i });
+    }
+    if (!items.length) {
+      box.innerHTML = '<div class="empty-state"><strong>No tasks here yet</strong>Paste a college notice to create your first deadline card.</div>';
+    } else {
+      var html = "";
+      for (var j = 0; j < items.length; j++) html += cardHtml(items[j].c, items[j].i);
+      box.innerHTML = html;
+    }
+    updateHeaderStats();
+  }
+
+  function renderFull() {
+    var list = load();
+    var box = document.getElementById("taskGridFull");
+    if (!list.length) {
+      box.innerHTML = '<div class="empty-state"><strong>No tasks yet</strong>Tap the plus button to add a notice.</div>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < list.length; i++) html += cardHtml(list[i], i);
+    box.innerHTML = html;
+  }
+
+  function openTask(idx) {
+    var list = load();
+    var c = list[idx];
+    if (!c) return;
+    document.getElementById("fAction").value = c.action || "";
+    document.getElementById("fDate").value = c.date || "";
+    document.getElementById("fTime").value = c.time || "";
+    document.getElementById("fDocs").value = c.docs || "";
+    document.getElementById("fWhere").value = c.where || "";
+    document.getElementById("fHindi").value = c.hindi || "";
+    document.getElementById("origBox").textContent = c.notice || "";
+    cat = c.category || "Assignments";
+    var chips = document.querySelectorAll("#chips .chip");
+    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle("on", chips[i].getAttribute("data-c") === cat);
+    updateDays();
+    document.getElementById("result").style.display = "block";
+    cardMade = true;
+    openSheet();
+    showStep(2);
+  }
+
+  document.getElementById("taskGrid").addEventListener("click", function (e) {
+    var card = e.target.closest(".task-card");
+    if (!card) return;
+    openTask(+card.getAttribute("data-i"));
+  });
+  document.getElementById("taskGridFull").addEventListener("click", function (e) {
+    var card = e.target.closest(".task-card");
+    if (!card) return;
+    openTask(+card.getAttribute("data-i"));
+  });
+
+  document.getElementById("filterTabs").addEventListener("click", function (e) {
+    var t = e.target.closest(".tab");
+    if (!t) return;
+    var all = document.querySelectorAll("#filterTabs .tab");
+    for (var i = 0; i < all.length; i++) all[i].classList.remove("on");
+    t.classList.add("on");
+    filter = t.getAttribute("data-filter");
+    renderHome();
+  });
+
+  /* Navigation panels */
+  function showPanel(name) {
+    document.getElementById("homePanel").classList.toggle("hide", name !== "home");
+    document.getElementById("tasksPanel").classList.toggle("on", name === "tasks");
+    document.getElementById("helpPanel").classList.toggle("on", name === "help");
+    var docks = document.querySelectorAll(".dock-btn[data-nav]");
+    for (var i = 0; i < docks.length; i++) {
+      var n = docks[i].getAttribute("data-nav");
+      docks[i].classList.toggle("on", n === name && n !== "add");
+    }
+    if (name === "tasks") renderFull();
+  }
+  document.getElementById("navHome").addEventListener("click", function () { showPanel("home"); });
+  document.getElementById("navTasks").addEventListener("click", function () { showPanel("tasks"); });
+  document.getElementById("navHelp").addEventListener("click", function () { showPanel("help"); });
+  document.getElementById("viewTasksBtn").addEventListener("click", function () { showPanel("tasks"); });
+
+  /* Sheet */
+  var sheet = document.getElementById("sheet");
+  var backdrop = document.getElementById("sheetBackdrop");
+  function openSheet() {
+    sheet.classList.add("open");
+    backdrop.classList.add("open");
+  }
+  function closeSheet() {
+    sheet.classList.remove("open");
+    backdrop.classList.remove("open");
+    renderHome();
+    renderFull();
+  }
+  document.getElementById("openWizard").addEventListener("click", function () {
+    resetWizard();
+    openSheet();
+    showStep(0);
+  });
+  document.getElementById("navAdd").addEventListener("click", function () {
+    resetWizard();
+    openSheet();
+    showStep(0);
+  });
+  document.getElementById("sheetClose").addEventListener("click", closeSheet);
+  backdrop.addEventListener("click", closeSheet);
+
+  /* Wizard state */
+  var step = 0, total = 4;
+  var promptCopied = false, cardMade = false;
+  var cat = "Assignments";
+  var slides = document.getElementById("slides");
+  var btnBack = document.getElementById("btnBack");
+  var btnNext = document.getElementById("btnNext");
+  var navHint = document.getElementById("navHint");
+
+  function resetWizard() {
+    promptCopied = false;
+    cardMade = false;
+    cat = "Assignments";
+    document.getElementById("noticeInput").value = "";
+    document.getElementById("replyInput").value = "";
+    document.getElementById("copiedBox").classList.remove("on");
+    document.getElementById("result").style.display = "none";
+    hideErr("noticeErr"); hideErr("promptErr"); hideErr("replyErr");
+    var chips = document.querySelectorAll("#chips .chip");
+    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle("on", chips[i].getAttribute("data-c") === "Assignments");
+  }
+
+  function stepComplete(i) {
+    if (i === 0) return document.getElementById("noticeInput").value.trim().length > 0;
+    if (i === 1) return promptCopied;
+    if (i === 2) return cardMade;
+    return true;
+  }
+  function missingMessage(i) {
+    if (i === 0) return "Paste a notice before continuing.";
+    if (i === 1) return "Copy the AI prompt before continuing.";
+    if (i === 2) return "Make your card before continuing.";
+    return "";
+  }
+  function updateProgress() {
+    var steps = document.querySelectorAll(".progress-step");
+    var lines = document.querySelectorAll(".progress-line");
+    for (var i = 0; i < steps.length; i++) {
+      steps[i].classList.remove("active", "done");
+      if (i < step) steps[i].classList.add("done");
+      if (i === step) steps[i].classList.add("active");
+    }
+    for (var j = 0; j < lines.length; j++) lines[j].classList.toggle("done", j < step);
+  }
+  function updateNav() {
+    btnBack.style.visibility = step === 0 ? "hidden" : "visible";
+    if (step === total - 1) {
+      btnNext.textContent = "Done";
+      btnNext.disabled = false;
+      navHint.textContent = "";
+    } else {
+      btnNext.textContent = "Next";
+      var ok = stepComplete(step);
+      btnNext.disabled = !ok;
+      navHint.textContent = ok ? "" : missingMessage(step);
+    }
+  }
+  function showStep(n) {
+    step = Math.max(0, Math.min(total - 1, n));
+    slides.style.transform = "translateX(-" + (step * 100) + "%)";
+    updateProgress();
+    updateNav();
+  }
+  btnBack.addEventListener("click", function () { showStep(step - 1); });
+  btnNext.addEventListener("click", function () {
+    if (step === total - 1) {
+      closeSheet();
+      showPanel("home");
+      toast("You’re all set");
+      return;
+    }
+    if (!stepComplete(step)) { navHint.textContent = missingMessage(step); return; }
+    showStep(step + 1);
+  });
+  document.getElementById("noticeInput").addEventListener("input", function () {
+    hideErr("noticeErr");
+    if (step === 0) updateNav();
+  });
+
+  function updateDays() {
+    var r = daysLeft(document.getElementById("fDate").value.trim());
+    document.getElementById("calNum").textContent = r.text;
+    document.getElementById("calLabel").textContent = r.label;
+    document.getElementById("calPaint").className = "cal " + r.cls;
+  }
+  document.getElementById("fDate").addEventListener("input", updateDays);
+
+  document.getElementById("chips").addEventListener("click", function (e) {
+    var c = e.target.closest(".chip");
+    if (!c) return;
+    var all = document.querySelectorAll("#chips .chip");
+    for (var i = 0; i < all.length; i++) all[i].classList.remove("on");
+    c.classList.add("on");
+    cat = c.getAttribute("data-c");
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var notice = document.getElementById("noticeInput").value.trim();
+    hideErr("promptErr");
+    if (!notice) { showErr("promptErr", "Paste a notice in the previous step first."); return; }
+    var prompt =
+      "You are helping a first-semester college student in India understand a college notice.\n\n" +
+      "Read the notice carefully and reply ONLY in the exact format below. Do not add any extra text, explanations, or greetings before or after.\n\n" +
+      "Format:\nACTION:\nLAST DATE: (use YYYY-MM-DD if a clear date is given, otherwise write exactly \"Not mentioned\")\nTIME:\nDOCUMENTS:\nWHERE:\nHINDI SUMMARY:\n\n" +
+      "Rules:\n- Never guess or invent any missing detail. If something is not clearly written in the notice, write \"Not mentioned\".\n" +
+      "- ACTION should be a short clear sentence of what the student must do.\n- LAST DATE must be YYYY-MM-DD or \"Not mentioned\".\n" +
+      "- TIME: write the time if mentioned, else \"Not mentioned\".\n- DOCUMENTS: list required documents or \"Not mentioned\".\n" +
+      "- WHERE: location or office name, or \"Not mentioned\".\n- HINDI SUMMARY: 1-2 simple Hindi sentences summarizing the main action and deadline.\n\n" +
+      "Notice:\n" + notice;
+    function afterCopy() {
+      promptCopied = true;
+      document.getElementById("copiedBox").classList.add("on");
+      toast("Copied");
+      updateNav();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(prompt).then(afterCopy).catch(function () { fallbackCopy(prompt, afterCopy); });
+    } else fallbackCopy(prompt, afterCopy);
+  });
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); if (done) done(); else toast("Copied"); }
+    catch (e) { toast("Could not copy"); }
+    document.body.removeChild(ta);
+  }
+
+  function confettiBurst() {
+    if (reduce) return;
+    var colors = ["#e85a4f", "#c8962e", "#2f6fed", "#1f9d55"];
+    for (var i = 0; i < 18; i++) {
+      var p = document.createElement("div");
+      p.className = "confetti-p";
+      p.style.left = (30 + Math.random() * 40) + "vw";
+      p.style.top = "35vh";
+      p.style.width = p.style.height = (5 + Math.random() * 4) + "px";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--fy", (90 + Math.random() * 140) + "px");
+      p.style.setProperty("--fr", (Math.random() * 240 - 120) + "deg");
+      document.body.appendChild(p);
+      (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1300); })(p);
+    }
+  }
+
+  document.getElementById("makeBtn").addEventListener("click", function () {
+    var reply = document.getElementById("replyInput").value.trim();
+    var notice = document.getElementById("noticeInput").value.trim();
+    hideErr("replyErr");
+    if (!reply) { showErr("replyErr", "Please paste Grok’s reply first."); return; }
+    var fields = { action: "", date: "", time: "", docs: "", where: "", hindi: "" };
+    var lines = reply.split(/\r?\n/), key = null, buf = [];
+    function flush() {
+      if (!key) return;
+      var text = buf.join(" ").trim();
+      if (key === "ACTION") fields.action = text;
+      else if (key === "LAST DATE") fields.date = text;
+      else if (key === "TIME") fields.time = text;
+      else if (key === "DOCUMENTS") fields.docs = text;
+      else if (key === "WHERE") fields.where = text;
+      else if (key === "HINDI SUMMARY") fields.hindi = text;
+      buf = [];
+    }
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i], u = line.trim().toUpperCase();
+      if (u.indexOf("ACTION:") === 0) { flush(); key = "ACTION"; buf.push(line.replace(/^ACTION:\s*/i, "").trim()); }
+      else if (u.indexOf("LAST DATE:") === 0) { flush(); key = "LAST DATE"; buf.push(line.replace(/^LAST DATE:\s*/i, "").trim()); }
+      else if (u.indexOf("TIME:") === 0) { flush(); key = "TIME"; buf.push(line.replace(/^TIME:\s*/i, "").trim()); }
+      else if (u.indexOf("DOCUMENTS:") === 0) { flush(); key = "DOCUMENTS"; buf.push(line.replace(/^DOCUMENTS:\s*/i, "").trim()); }
+      else if (u.indexOf("WHERE:") === 0) { flush(); key = "WHERE"; buf.push(line.replace(/^WHERE:\s*/i, "").trim()); }
+      else if (u.indexOf("HINDI SUMMARY:") === 0) { flush(); key = "HINDI SUMMARY"; buf.push(line.replace(/^HINDI SUMMARY:\s*/i, "").trim()); }
+      else if (key) buf.push(line.trim());
+    }
+    flush();
+    if (!fields.action) { showErr("replyErr", "Could not find ACTION. Paste the full structured answer."); return; }
+    document.getElementById("fAction").value = fields.action || "Not mentioned";
+    document.getElementById("fDate").value = fields.date || "Not mentioned";
+    document.getElementById("fTime").value = fields.time || "Not mentioned";
+    document.getElementById("fDocs").value = fields.docs || "Not mentioned";
+    document.getElementById("fWhere").value = fields.where || "Not mentioned";
+    document.getElementById("fHindi").value = fields.hindi || "Not mentioned";
+    document.getElementById("origBox").textContent = notice || "(No original notice)";
+    updateDays();
+    document.getElementById("result").style.display = "block";
+    cardMade = true;
+    confettiBurst();
+    toast("Card ready — you can edit any field");
+    updateNav();
+  });
+
+  document.getElementById("shareBtn").addEventListener("click", function () {
+    var r = daysLeft(document.getElementById("fDate").value.trim());
+    var text =
+      "Action: " + document.getElementById("fAction").value.trim() +
+      "\nCategory: " + cat +
+      "\nLast date: " + document.getElementById("fDate").value.trim() + " (" + r.text + " " + r.label + ")" +
+      "\nTime: " + document.getElementById("fTime").value.trim() +
+      "\nDocuments: " + document.getElementById("fDocs").value.trim() +
+      "\nWhere: " + document.getElementById("fWhere").value.trim() +
+      "\n" + document.getElementById("fHindi").value.trim() +
+      "\n\nNotice to Action";
+    if (navigator.share) {
+      navigator.share({ text: text }).then(function () { toast("Shared"); }).catch(function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  });
+
+  document.getElementById("calBtn").addEventListener("click", function () {
+    var action = document.getElementById("fAction").value.trim() || "College task";
+    var dateStr = document.getElementById("fDate").value.trim();
+    var m = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) { toast("Need a valid YYYY-MM-DD date"); return; }
+    var end = new Date(+m[1], +m[2] - 1, +m[3]); end.setDate(end.getDate() + 1);
+    var dtEnd = end.getFullYear() + String(end.getMonth() + 1).padStart(2, "0") + String(end.getDate()).padStart(2, "0");
+    var timeStr = document.getElementById("fTime").value.trim();
+    var docs = document.getElementById("fDocs").value.trim();
+    var where = document.getElementById("fWhere").value.trim();
+    var desc = "Category: " + cat + "\\n";
+    if (timeStr && !/not mentioned/i.test(timeStr)) desc += "Time: " + timeStr + "\\n";
+    if (docs && !/not mentioned/i.test(docs)) desc += "Documents: " + docs + "\\n";
+    if (where && !/not mentioned/i.test(where)) desc += "Where: " + where + "\\n";
+    desc += "Notice to Action";
+    var ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Notice to Action//EN", "BEGIN:VEVENT",
+      "UID:" + Date.now() + "@nta",
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
+      "DTSTART;VALUE=DATE:" + m[1] + m[2] + m[3],
+      "DTEND;VALUE=DATE:" + dtEnd,
+      "SUMMARY:" + action.replace(/\n/g, " "),
+      "DESCRIPTION:" + desc,
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "college-task.ics";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast("Calendar file downloaded");
+  });
+
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    var card = {
+      id: Date.now(),
+      category: cat,
+      action: document.getElementById("fAction").value.trim(),
+      date: document.getElementById("fDate").value.trim(),
+      time: document.getElementById("fTime").value.trim(),
+      docs: document.getElementById("fDocs").value.trim(),
+      where: document.getElementById("fWhere").value.trim(),
+      hindi: document.getElementById("fHindi").value.trim(),
+      notice: document.getElementById("origBox").textContent,
+      done: false
+    };
+    if (!card.action) { toast("Nothing to save — make a card first"); return; }
+    var list = load();
+    list.unshift(card);
+    persist(list);
+    renderHome();
+    renderFull();
+    toast("Saved");
+  });
+
+  document.getElementById("exampleBtn").addEventListener("click", function () {
+    document.getElementById("noticeInput").value =
+      "NOTICE\nAll first-year students are required to submit their anti-ragging affidavit and student induction form by 15th January 2027.\n\n" +
+      "The forms must be submitted in hard copy at the Student Affairs Office (Ground Floor, Admin Block) between 10:00 AM and 1:00 PM on working days.\n\n" +
+      "Required documents:\n1. Anti-ragging affidavit (signed by student and parent)\n2. Filled induction form\n3. Photocopy of college ID card\n\n" +
+      "Late submissions will not be accepted.\nBy order\nDean of Student Welfare";
+    document.getElementById("replyInput").value =
+      "ACTION: Submit anti-ragging affidavit and student induction form in hard copy\n" +
+      "LAST DATE: 2027-01-15\nTIME: 10:00 AM to 1:00 PM on working days\n" +
+      "DOCUMENTS: Anti-ragging affidavit (signed by student and parent), Filled induction form, Photocopy of college ID card\n" +
+      "WHERE: Student Affairs Office (Ground Floor, Admin Block)\n" +
+      "HINDI SUMMARY: सभी प्रथम वर्ष के छात्रों को 15 जनवरी 2027 तक एंटी-रैगिंग एफिडेविट और इंडक्शन फॉर्म हार्ड कॉपी में जमा करने हैं। स्टूडेंट अफेयर्स ऑफिस में सुबह 10 से दोपहर 1 बजे के बीच जमा करें।";
+    promptCopied = false; cardMade = false;
+    document.getElementById("copiedBox").classList.remove("on");
+    document.getElementById("result").style.display = "none";
+    hideErr("noticeErr"); hideErr("promptErr"); hideErr("replyErr");
+    updateNav();
+    toast("Example loaded — tap Next");
+  });
+
+  showStep(0);
+  renderHome();
+  renderFull();
+})();
+</script>
+</body>
+</html>
